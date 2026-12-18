@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<title>System Alert</title>
+<style>
+:root{--bg:#050608;--red:#ff4242;--muted:#8a929d;--green:#a8f0c2}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#edf0f4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#15191f 0%,#080a0d 45%,#030405 100%)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.07) 4px)}
+#app{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 18px;position:relative}
+.panel{width:min(100%,520px);border:1px solid #343a43;background:rgba(7,9,12,.92);box-shadow:0 0 60px #000,0 0 35px rgba(255,50,50,.06);padding:clamp(22px,6vw,38px);position:relative}
+.top{display:flex;justify-content:space-between;gap:12px;color:#87909c;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;border-bottom:1px solid #252b33;padding-bottom:14px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;box-shadow:0 0 10px var(--red)}
+h1{font-size:clamp(22px,6vw,32px);line-height:1.15;letter-spacing:-1px;margin:34px 0 12px;font-weight:650}
+.sub{color:#9ba3ad;font-size:12px;line-height:1.8}
+.log{margin:28px 0 22px;min-height:128px;font-size:12px;line-height:1.9;color:#c6ccd4}
+.log p{margin:4px 0;opacity:0;animation:appear .35s forwards}
+.log .bad{color:#ff7777}.log .good{color:var(--green)}
+@keyframes appear{to{opacity:1}}
+.progress{height:3px;background:#242a32;margin:20px 0 25px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--red);transition:width .5s}
+button{width:100%;border:1px solid #727b87;background:#e9edf2;color:#080a0d;padding:15px 12px;font:700 12px ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase;cursor:pointer}
+button:active{transform:scale(.99)}
+button:disabled{opacity:.4;cursor:default}
+.foot{margin-top:16px;text-align:center;color:#68717c;font-size:9px;letter-spacing:1px}
+.hidden{display:none!important}
+.center{text-align:center}
+.big{font-size:clamp(30px,9vw,48px);line-height:1.12;letter-spacing:-2px;margin:26px 0 16px}
+.reveal{color:#fff;text-shadow:0 0 25px rgba(255,255,255,.16)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-15px;width:5px;height:12px;background:hsl(var(--h),90%,65%);animation:fall var(--d) linear forwards;left:var(--x);transform:rotate(var(--r))}
+@keyframes fall{to{top:110%;transform:translateX(var(--drift)) rotate(720deg)}}
+.glitch{animation:glitch .18s 3}
+@keyframes glitch{0%{transform:translate(0)}25%{transform:translate(2px,-1px);filter:hue-rotate(90deg)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,1px);filter:contrast(1.7)}100%{transform:translate(0)}}
+.small{font-size:10px;color:#818b97;line-height:1.8}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <main class="panel" id="panel">
+  <div class="top"><span><i class="dot"></i>CORE SYSTEM / 09</span><span id="clock">--:--:--</span></div>
+  <section id="intro">
+   <h1>System integrity<br>check required.</h1>
+   <div class="sub">An unexpected process has interrupted normal operation.<br>Do not close this window.</div>
+   <div class="log" id="log"><p> awaiting secure connection...</p></div>
+   <div class="progress"><div class="bar" id="bar"></div></div>
+   <button id="start">RUN DIAGNOSTIC</button>
+   <div class="foot">SESSION ID: M-1812 // LOCAL DEVICE</div>
+  </section>
+  <section id="ending" class="hidden center">
+   <div class="top"><span><i class="dot" style="background:var(--green);box-shadow:0 0 10px var(--green)"></i> SYSTEM RESTORED</span><span>100%</span></div>
+   <div class="big reveal">jk.<br>HAPPY BIRTHDAY, MUM.</div>
+   <p class="sub">You are, unfortunately, the most important person in this system.</p>
+   <p class="small" style="margin-top:26px">— love, Ayana<br><br>PS: no actual systems were harmed. Probably.</p>
+  </section>
+ </main>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+const $=id=>document.getElementById(id);
+const lines=[
+ ["[00:00:01] Establishing encrypted connection...", ""],
+ ["[00:00:02] Scanning device environment...", ""],
+ ["[00:00:03] Unusual activity detected.", "bad"],
+ ["[00:00:04] Identifying source of interruption...", ""],
+ ["[00:00:05] SOURCE IDENTIFIED: AYANA", "bad"],
+ ["[00:00:06] Assessing threat level...", ""],
+ ["[00:00:07] THREAT LEVEL: unnecessarily high.", "bad"],
+ ["[00:00:08] Attempting to contain situation...", ""],
+ ["[00:00:09] Warning: administrator has entered the chat.", "bad"],
+ ["[00:00:10] Administrator identity: MUM.", "bad"],
+ ["[00:00:11] Running personality diagnostics...", ""],
+ ["[00:00:12] Result: always right. Even when system disagrees.", "good"],
+ ["[00:00:13] Checking patience levels...", ""],
+ ["[00:00:14] ERROR: patience not found. (Just kidding. Mostly.)", "bad"],
+ ["[00:00:15] Final assessment: birthday detected.", "good"]
+];
+let running=false;
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour12:false});}
+tick();setInterval(tick,1000);
+$('start').addEventListener('click',async()=>{
+ if(running)return;running=true;$('start').disabled=true;$('start').textContent='DIAGNOSTIC IN PROGRESS';
+ $('log').innerHTML='';$('bar').style.width='0%';
+ for(let i=0;i<lines.length;i++){
+  await new Promise(r=>setTimeout(r,i<4?650: i<9?850:700));
+  const p=document.createElement('p');p.textContent=lines[i][0];if(lines[i][1])p.className=lines[i][1];$('log').appendChild(p);
+  $('bar').style.width=((i+1)/lines.length*100)+'%';
+  if(i===4||i===9){$('panel').classList.add('glitch');setTimeout(()=>$('panel').classList.remove('glitch'),600);}
+ }
+ await new Promise(r=>setTimeout(r,1100));
+ $('intro').classList.add('hidden');$('ending').classList.remove('hidden');makeConfetti();
+});
+function makeConfetti(){
+ const root=$('confetti');
+ for(let i=0;i<65;i++){
+  const bit=document.createElement('i');
+  bit.style.setProperty('--x',Math.random()*100+'%');
+  bit.style.setProperty('--h',Math.floor(Math.random()*360));
+  bit.style.setProperty('--d',(2.5+Math.random()*3)+'s');
+  bit.style.setProperty('--r',Math.random()*180+'deg');
+  bit.style.setProperty('--drift',(Math.random()*140-70)+'px');
+  bit.style.animationDelay=(Math.random()*.8)+'s';root.appendChild(bit);
+ }
+}
+</script>
+</body>
+</html>
